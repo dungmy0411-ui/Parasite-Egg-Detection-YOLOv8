@@ -1,0 +1,508 @@
+\documentclass[12pt, a4paper]{report}
+
+% --- CẤU HÌNH TIẾNG VIỆT ---
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+
+% --- CÁC GÓI CẦN THIẾT ---
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable} % Để tạo bảng dài
+\usepackage{float}
+\usepackage{subcaption}
+% --- CẤU HÌNH GIAO DIỆN ---
+\geometry{left=3cm, right=2cm, top=2cm, bottom=2cm}
+
+% Cấu hình hiển thị code
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% --- THÔNG TIN ĐỒ ÁN ---
+\newcommand{\tenDeTai}{PHÁT HIỆN TRỨNG GIUN SÁN TRONG ẢNH KÍNH HIỂN VI\\SỬ DỤNG YOLOv8 VÀ SAHI}
+         
+
+\begin{document}
+
+% ==================================================================
+% TRANG BÌA
+% ==================================================================
+\begin{titlepage}
+    \centering
+    \textbf{\large ĐẠI HỌC QUỐC GIA HÀ NỘI} \\
+    \textbf{\large TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN} \\
+    \vspace{2cm}
+    
+    % Nhớ upload logo và bỏ comment dòng dưới
+    \includegraphics[width=0.3\textwidth]{images/logo_truong.png} 
+    \vspace{2cm}
+    
+    \textbf{\Large BÁO CÁO ĐỀ TÀI:} \\
+    \vspace{0.5cm}
+    \textbf{\LARGE \tenDeTai} \\
+    \vspace{3cm}
+    
+    \begin{table}[h]
+        \centering
+        \begin{tabular}{ll}
+            \textbf{Sinh viên thực hiện: Bùi Tiến Dũng} & \sinhVien \\
+            \textbf{Mã sinh viên: 22001309} & \mssv \\
+            \textbf{Giảng viên hướng dẫn: Phạm Tiến Lâm , Vi Anh Quân} & \gvhd
+        \end{tabular}
+    \end{table}
+    
+    \vfill
+    \textbf{HÀ NỘI – 2026}
+\end{titlepage}
+
+% ==================================================================
+% TÓM TẮT & LỜI CẢM ƠN
+% ==================================================================
+\chapter*{TÓM TẮT ĐIỀU HÀNH}
+Sự chuyển dịch từ xét nghiệm vi sinh thủ công sang các hệ thống chẩn đoán tự động dựa trên Thị giác Máy tính (Computer Vision) đang tạo ra một cuộc cách mạng trong lĩnh vực Ký sinh trùng học Y học, đặc biệt là đối với các Bệnh Nhiệt đới bị Lãng quên (NTDs). Hiệu quả của các mô hình Học sâu (Deep Learning) trong lĩnh vực này phụ thuộc hoàn toàn vào số lượng, sự đa dạng sinh học và chất lượng chú giải của dữ liệu huấn luyện. Báo cáo này cung cấp một phân tích toàn diện và chuyên sâu về các bộ dữ liệu hiện có trên nền tảng Kaggle, tập trung cụ thể vào bốn loại ký sinh trùng đường ruột theo yêu cầu của người dùng: Giun đũa (Ascaris lumbricoides), Giun tóc (Trichuris trichiura), Giun móc (Hookworm), và Giun kim (Enterobius vermicularis).
+
+Thông qua việc rà soát và đối chiếu chi tiết các tài liệu nghiên cứu, báo cáo xác định bộ dữ liệu Chula-ParasiteEgg-11 (được lưu trữ trên Kaggle) là nguồn tài nguyên chính đáp ứng tiêu chí bao phủ cả bốn loại ký sinh trùng này. Bên cạnh đó, bộ dữ liệu AI4NTD và pinworm được xác định là nguồn tài nguyên vượt trội về mặt "giá trị sinh thái" và số lượng cho các loại giun truyền qua đất (STH) trong môi trường thực địa, mặc dù thiếu vắng dữ liệu về Giun kim do đặc thù phương pháp thu mẫu. Báo cáo đi sâu vào phân tích hình thái học, đánh giá các thông số kỹ thuật, và đề xuất các chiến lược tích hợp dữ liệu để xây dựng mô hình trí tuệ nhân tạo (AI) mạnh mẽ, có khả năng ứng dụng thực tế cao.
+Đồ án này tập trung vào phân tích và xây dựng hệ thống phát hiện 4 loại ký sinh trùng đường ruột: Giun đũa (\textit{Ascaris lumbricoides}), Giun tóc (\textit{Trichuris trichiura}), Giun móc (\textit{Hookworm}), và Giun kim (\textit{Enterobius vermicularis}). Thông qua việc tích hợp bộ dữ liệu \textbf{Chula-ParasiteEgg-11} và \textbf{AI4NTD} ,\textbf{pinworm}, kết hợp với mô hình \textbf{YOLOv8} và kỹ thuật \textbf{SAHI}, hệ thống đề xuất nhằm giải quyết bài toán chẩn đoán tự động với độ chính xác cao.
+
+\chapter*{LỜI CẢM ƠN}
+Báo cáo này đánh dấu một bước tiến quan trọng trong quá trình học tập và
+rèn luyện của em. Để hoàn thành được báo cáo, bên cạnh sự nỗ lực không
+ngừng nghỉ của bản thân, em còn nhận được sự giúp đỡ quý báu từ nhiều cá nhân và tập thể.
+Trước hết,em xin bày tỏ lòng biết ơn sâu sắc đến thầy Vi Anh Quân, người đã trực tiếp hướng dẫn, hỗ trợ và đồng hành cùng em trong suốt quá trình thực hiện báo cáo. Nhờ sự tận tâm, kiến thức chuyên môn sâu rộng cùng những nhận xét, góp ý thiết thực từ thầy,em đã có thể hoàn thiện báo cáo một cách hiệu quả và khoa học.
+ Em đặc biệt trân trọng những buổi học và trao đổi trực tiếp với thầy,
+nơi em không chỉ được học hỏi kiến thức mà còn được rèn luyện các kỹ
+năng quan trọng như phân tích dữ liệu, viết báo cáo khoa học và thuyết trình kết quả nghiên cứu. Những điều này sẽ là hành trang quý báu cho em trong
+chặng đường học tập và nghiên cứu sắp tới.
+Bên cạnh đó, em cũng xin gửi lời cảm ơn chân thành đến gia đình và
+bạn bè – những người luôn ở bên yêu thương, cổ vũ và tạo điều kiện tốt nhất để em có thể yên tâm học tập và hoàn thành báo cáo.
+Sự hỗ trợ, động viên và tin tưởng từ thầy cô, gia đình và bạn bè chính là
+nguồn động lực to lớn giúp em vượt qua những khó khăn và hoàn thành tốt
+nhiệm vụ của mình. Em xin kính chúc thầy cô, bạn bè và gia đình luôn dồi
+dào sức khỏe, hạnh phúc và thành công trong cuộc sống
+
+\tableofcontents
+\newpage
+
+% ==================================================================
+% NỘI DUNG CHÍNH
+% ==================================================================
+
+\chapter{GIỚI THIỆU}
+
+\section{Bối cảnh Dịch tễ và Nhu cầu Tự động hóa}
+\subsection{Gánh nặng Bệnh tật và Nút thắt Chẩn đoán}
+Nhiễm ký sinh trùng đường ruột vẫn là một trong những nguyên nhân hàng đầu gây ra bệnh tật trên toàn cầu, đặc biệt là tại các khu vực nhiệt đới và cận nhiệt đới. Theo Tổ chức Y tế Thế giới (WHO), khoảng 1,5 tỷ người, bị nhiễm các loại giun truyền qua đất (Soil-Transmitted Helminths - STH). Tại Việt Nam và các nước đang phát triển, các loại giun như Giun đũa, Giun tóc và Giun móc là tác nhân chính gây ra suy dinh dưỡng, thiếu máu và chậm phát triển ở trẻ em.   
+
+   
+
+Phương pháp chẩn đoán tiêu chuẩn hiện nay ("tiêu chuẩn vàng") vẫn dựa vào việc kiểm tra thủ công các mẫu phân (qua kỹ thuật Kato-Katz hoặc FLOTAC) hoặc mẫu băng dính (đối với Giun kim) dưới kính hiển vi quang học. Quy trình này đòi hỏi kỹ thuật viên phải quan sát hàng trăm vi trường (Field of View - FOV) để tìm kiếm và đếm trứng giun. Đây là một công việc cực kỳ tốn thời gian (trung bình 20-30 phút/mẫu), gây mỏi mắt và phụ thuộc lớn vào kinh nghiệm của người đọc. Sự mệt mỏi thường dẫn đến sai sót chẩn đoán, đặc biệt là trong các trường hợp nhiễm nhẹ với mật độ trứng thấp, dẫn đến việc bỏ sót bệnh hoặc đánh giá sai hiệu quả của các chiến dịch tẩy giun cộng đồng.   
+
+
+\subsection{Vai trò của Kaggle trong Y học Kỹ thuật số}
+Trong bối cảnh đó, Kaggle không chỉ đơn thuần là một nền tảng thi đấu mà đã trở thành một kho lưu trữ quan trọng cho dữ liệu hình ảnh y tế. Đối với lĩnh vực ký sinh trùng học, Kaggle đóng vai trò là nơi lưu trữ các bộ dữ liệu chuẩn (benchmark datasets) thường được phát hành kèm theo các hội nghị khoa học uy tín như Hội nghị Quốc tế về Xử lý Hình ảnh của IEEE (ICIP). Các bộ dữ liệu này cho phép các nhà nghiên cứu huấn luyện và so sánh hiệu năng của các kiến trúc mạng nơ-ron tiên tiến như YOLO (You Only Look Once), EfficientDet, và ResNet trong việc phát hiện trứng giun. Yêu cầu của người dùng về "số lượng lớn" và "chất lượng tốt" phản ánh nhu cầu cấp thiết về dữ liệu huấn luyện đủ lớn để các mô hình Học sâu có thể hội tụ và đủ đa dạng để tổng quát hóa tốt trên các mẫu bệnh phẩm thực tế.   
+
+
+
+\section{Mục tiêu đề tài}
+\begin{itemize}
+    \item Phân tích và lựa chọn các bộ dữ liệu tối ưu từ Kaggle (Chula, AI4NTD, pinworm).
+    \item Xây dựng mô hình YOLOv8 kết hợp SAHI để phát hiện 4 loại trứng giun.
+    \item Triển khai ứng dụng Web App hỗ trợ chẩn đoán qua Ảnh/Video/Webcam.
+\end{itemize}
+
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Đặc điểm Sinh học và Thách thức Thị giác Máy tính}
+Để đánh giá chính xác "chất lượng" của một bộ dữ liệu, cần phải hiểu rõ các đặc điểm hình thái mà mô hình máy tính cần phải học. Mỗi loại ký sinh trùng trong yêu cầu của người dùng đặt ra những thách thức riêng biệt cho các thuật toán thị giác máy tính.
+
+\subsection{Giun đũa (Ascaris lumbricoides)}
+\begin{itemize}
+    \item \textbf{Đặc điểm:} Trứng thường có hình bầu dục hoặc tròn, kích thước 45-75 µm. Đặc điểm nhận dạng chính là lớp vỏ ngoài dày, xù xì (mamillated coat) do lớp albumin tạo thành.
+    \item \textbf{Thách thức AI:}Một thách thức lớn đối với thị giác máy tính là sự phân biệt giữa trứng thụ tinh (hình tròn, nội dung có tổ chức) và trứng không thụ tinh (hình thuôn dài, nội dung lộn xộn, chiết quang cao). Ngoài ra, trứng đôi khi bị mất lớp vỏ ngoài (decorticated), khiến chúng trông giống như các hạt phấn hoa hoặc bào tử nấm. Dữ liệu huấn luyện cần phải bao gồm tất cả các biến thể này để tránh dương tính giả hoặc âm tính giả
+\end{itemize}
+
+\subsection{Giun tóc (Trichuris trichiura)}
+\begin{itemize}
+    \item \textbf{Đặc điểm:} Trứng có hình dạng đặc trưng giống "thùng rượu" hoặc "quả chanh" (barrel-shaped), kích thước 50-55 µm. Đặc điểm quan trọng nhất là hai nút nhầy trong suốt (bipolar plugs) ở hai đầu cực.   
+
+    \item \textbf{Thách thức AI:} Mặc dù hình dạng rất đặc trưng, nhưng khi trứng nằm dọc (đứng thẳng) trong mẫu tiêu bản, hai nút nhầy có thể bị che khuất hoặc không nằm trong mặt phẳng tiêu cự, khiến trứng trông giống hình tròn đơn giản. Dữ liệu chất lượng cao cần phải có các hình ảnh trứng ở nhiều góc độ xoay khác nhau.
+\end{itemize}
+
+\subsection{Giun móc (Hookworm)}
+\begin{itemize}
+    \item \textbf{Đặc điểm:} Trứng hình bầu dục, vỏ rất mỏng và trong suốt, kích thước 60-75 µm. Bên trong chứa các phôi bào (blastomeres) đang phân chia (thường là 4-8 phôi bào).
+    \item \textbf{Thách thức AI:} Đây là đối tượng khó phát hiện nhất. Lớp vỏ mỏng khiến độ tương phản giữa trứng và nền rất thấp. Trong các mẫu phân có nhiều tạp chất, các bọt khí (air bubbles) hoặc giọt mỡ thường bị nhận nhầm là trứng giun móc do hình dạng tương tự. Hơn nữa, trứng giun móc nở rất nhanh (trong vòng vài giờ), nên dữ liệu cần phải được thu thập từ mẫu phân tươi mới để đảm bảo hình thái trứng còn nguyên vẹn.
+\end{itemize}
+
+\subsection{Giun kim (Enterobius vermicularis)}
+\begin{itemize}
+    \item \textbf{Đặc điểm:} Trứng hình bầu dục dài, không đối xứng, một mặt lồi và một mặt phẳng (hình chữ D), kích thước 50-60 µm, vỏ dày và trong suốt.
+    \item \textbf{Thách thức AI:}  Khác biệt lớn nhất nằm ở phương pháp thu mẫu. Giun kim không đẻ trứng trong lòng ruột mà đẻ ở nếp gấp hậu môn vào ban đêm. Do đó, trứng hiếm khi được tìm thấy trong xét nghiệm phân thông thường (như Kato-Katz) mà phải dùng phương pháp băng dính (Scotch tape test). Điều này tạo ra một "khoảng trống dữ liệu": các bộ dữ liệu lớn về soi phân thường thiếu giun kim, và ngược lại. Việc tìm kiếm một bộ dữ liệu kết hợp cả bốn loại là một thách thức lớn
+\end{itemize}
+
+\section{Mô hình YOLOv8 và SAHI}
+\subsection{YOLOv8 (You Only Look Once)}
+YOLOv8 là phiên bản State-of-the-Art với kiến trúc Anchor-free và module C2f, giúp tăng tốc độ và độ chính xác so với các phiên bản trước.
+
+\subsection{SAHI (Slicing Aided Hyper Inference)}
+Kỹ thuật "Chia để trị": Cắt ảnh lớn thành các mảnh nhỏ (Slices) chồng lấn nhau để phát hiện vật thể nhỏ, sau đó ghép kết quả lại. Giải quyết vấn đề mất chi tiết khi resize ảnh 4K xuống 640x640.
+
+\chapter{PHÂN TÍCH DỮ LIỆU VÀ THIẾT KẾ HỆ THỐNG}
+
+\section{Phân tích Kho Dữ liệu Kaggle}
+Dựa trên quá trình rà soát, đồ án xác định các nguồn dữ liệu chính:
+
+\subsection{Bộ dữ liệu Chula-ParasiteEgg-11 (Toàn diện nhất)}
+\begin{itemize}
+    \item \textbf{Nguồn:} Đại học Chulalongkorn (ICIP 2022).
+    \item \textbf{Ưu điểm:} Chứa đầy đủ 4 loại (Ascaris, Trichuris, Hookworm, Enterobius), mỗi loại 1.000 ảnh.
+    \item \textbf{Chất lượng:} Đa dạng thiết bị (Camera chuyên dụng, Smartphone), bao gồm cả ảnh mờ/nhiễu giúp mô hình học tốt hơn.
+\end{itemize}
+
+\subsection{Bộ dữ liệu AI4NTD (Thực địa tốt nhất)}
+\begin{itemize}
+    \item \textbf{Nguồn:} Dự án AI4NTD.
+    \item \textbf{Ưu điểm:} Số lượng khổng lồ (8.600 Ascaris, 4.083 Trichuris). Hình ảnh chứa nhiều tạp chất thực tế (xơ rau, cặn bã), giúp mô hình giảm dương tính giả.
+    \item \textbf{Hạn chế:} Thiếu Giun kim (do phương pháp thu mẫu FLOTAC).
+\end{itemize}
+\subsection{Bộ dữ liệu Bổ trợ: Pinworm Parasite Egg}
+\begin{itemize}
+     \item \textbf{Nguồn:} harshekbote/pinworm-parasite-egg
+      \item \textbf{Đặc điểm:} Tập trung chuyên biệt vào Giun kim (Enterobius vermicularis).
+       \item \textbf{Vai trò:} Do AI4NTD thiếu Giun kim, và Chula chỉ có 1.000 ảnh Giun kim (có thể hơi ít cho một số kiến trúc lớn), bộ dữ liệu này đóng vai trò quan trọng để bổ sung và tăng cường khả năng nhận diện Giun kim cho mô hình.
+\end{itemize}  
+
+\section{Chiến lược Tích hợp Dữ liệu}
+Để xây dựng mô hình mạnh mẽ, đồ án đề xuất chiến lược:
+\begin{enumerate}
+    \item \textbf{Dữ liệu nền tảng:} Sử dụng Chula-ParasiteEgg-11 làm nòng cốt. Đây là bộ dữ liệu duy nhất cung cấp nhãn bounding box cho cả 4 loại giun trong cùng một không gian đặc trưng. Việc có 1.000 mẫu cho mỗi loại đảm bảo mô hình không bị thiên kiến (bias) quá mức về lớp đa số ngay từ đầu.   
+
+
+    \item \textbf{Tăng cường STH:}  Bổ sung dữ liệu từ AI4NTD cho 3 lớp: Ascaris, Trichuris và Hookworm. Việc thêm 16.000 nhãn từ bộ này sẽ làm tăng đáng kể độ nhạy (sensitivity) của mô hình đối với các biến thể hình thái khó và giảm tỷ lệ dương tính giả do tạp chất nền. Lưu ý: Cần chuẩn hóa độ phân giải và không gian màu sắc giữa hai bộ dữ liệu này trước khi gộp
+    \item \textbf{Tăng cường Giun kim:} Sử dụng bộ dữ liệu Pinworm Parasite Egg của Harsh Ekbote để bổ sung cho lớp Enterobius. Điều này đặc biệt quan trọng nếu mô hình gặp khó khăn trong việc phân biệt trứng Giun kim với trứng Giun móc (do cả hai đều có vỏ trong suốt)
+\end{enumerate}
+\section{Kỹ thuật Tiền xử lý và Chuẩn hóa Dữ liệu}
+Để đảm bảo tính nhất quán cho mô hình YOLOv8 khi huấn luyện trên dữ liệu đa nguồn (Chula-ParasiteEgg-11 và AI4NTD), em đã xây dựng quy trình xử lý tự động gồm 3 bước chính sau:
+
+\subsection{Bước 1: Chuyển đổi định dạng và Chuẩn hóa ảnh}
+Dữ liệu gốc được lưu trữ dưới nhiều định dạng khác nhau (XML cho PascalVOC, JSON cho COCO). Em đã thực hiện chuyển đổi toàn bộ nhãn sang định dạng chuẩn của YOLO (\texttt{.txt}) với các thông số được chuẩn hóa về khoảng $[0, 1]$.
+
+Công thức chuẩn hóa tọa độ bounding box được áp dụng như sau:
+\begin{equation}
+    \begin{aligned}
+        x_{center} &= \frac{x_{min} + x_{max}}{2 \times W_{img}} \\
+        y_{center} &= \frac{y_{min} + y_{max}}{2 \times H_{img}} \\
+        w_{norm} &= \frac{x_{max} - x_{min}}{W_{img}} \\
+        h_{norm} &= \frac{y_{max} - y_{min}}{H_{img}}
+    \end{aligned}
+\end{equation}
+Trong đó: $W_{img}, H_{img}$ là chiều rộng và chiều cao của ảnh gốc.
+
+\subsection{Bước 2: Đồng bộ Không gian Nhãn (ID Synchronization)}
+Do mỗi bộ dữ liệu sử dụng hệ thống định danh (ID) khác nhau, em đã thiết lập bảng ánh xạ (Mapping Table) để quy hoạch tất cả về 4 lớp mục tiêu. Các ảnh không chứa 4 loại trứng này hoặc ảnh lỗi sẽ bị lọc bỏ.
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng ánh xạ đồng bộ ID các lớp ký sinh trùng}
+    \begin{tabular}{|c|l|l|l|}
+    \hline
+    \textbf{Target ID} & \textbf{Tên lớp (Label)} & \textbf{Nguồn Chula (Gốc)} & \textbf{Nguồn AI4NTD (Gốc)} \\
+    \hline
+    0 & Ascaris (Đũa) & Class ID: 0 & Label: "Ascaris" \\
+    \hline
+    1 & Trichuris (Tóc) & Class ID: 10 & Label: "Trichuris" \\
+    \hline
+    2 & Hookworm (Móc) & Class ID: 4 & Label: "Hookworm" \\
+    \hline
+    3 & Enterobius (Kim) & Class ID: 2 & \textit{(Bổ sung từ nguồn ngoài)} \\
+    \hline
+    \end{tabular}
+\end{table}
+
+Đoạn mã Python thực hiện việc ánh xạ lại ID (Remapping):
+
+\begin{lstlisting}[language=Python, caption=Trích đoạn code xử lý đồng bộ ID]
+
+id_mapping = {
+    # Chula IDs -> Target IDs
+    0: 0, 10: 1, 4: 2, 2: 3,
+    # AI4NTD Labels -> Target IDs
+    'Ascaris': 0, 'Trichuris': 1, 'Hookworm': 2
+}
+
+def remap_labels(label_path):
+    new_lines = []
+    with open(label_path, 'r') as f:
+        lines = f.readlines()
+        for line in lines:
+            cls_id, *coords = line.split()
+           
+            if int(cls_id) in id_mapping:
+                new_id = id_mapping[int(cls_id)]
+                new_lines.append(f"{new_id} {' '.join(coords)}\n")
+    return new_lines
+\end{lstlisting}
+
+\subsection{Bước 3: Gộp và Phân chia tập dữ liệu (Merging \& Splitting)}
+Sau khi đồng bộ, toàn bộ dữ liệu sạch được gộp vào một kho lưu trữ duy nhất và xáo trộn ngẫu nhiên (Random Shuffle) để đảm bảo tính khách quan. Dữ liệu cuối cùng được chia theo cấu trúc thư mục chuẩn của YOLOv8 với tỷ lệ \textbf{80-10-10}:
+
+\begin{itemize}
+    \item \textbf{Train Set (80\%):} Dùng để huấn luyện trọng số mô hình.
+    \item \textbf{Validation Set (10\%):} Dùng để đánh giá và tinh chỉnh siêu tham số (Hyperparameters) sau mỗi epoch.
+    \item \textbf{Test Set (10\%):} Dùng để kiểm thử độc lập độ chính xác cuối cùng của mô hình sau khi huấn luyện xong.
+\end{itemize}
+\section{Kiến trúc Hệ thống}
+Hệ thống gồm 3 module:
+\begin{itemize}
+    \item \textbf{Module Giao diện (Streamlit):} Tương tác người dùng.
+    \item \textbf{Module AI (YOLOv8 + SAHI):} Lõi xử lý nhận diện.
+    \item \textbf{Module Tiền xử lý:} Áp dụng CLAHE (Cân bằng sáng) và Sharpen (Làm nét) để làm nổi bật đặc điểm trứng giun trước khi đưa vào AI.
+\end{itemize}
+% --- CHÈN ẢNH MÔ HÌNH ---
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/mohinh.png} % Đảm bảo file mohinh.png nằm trong thư mục images
+    \caption{Sơ đồ kiến trúc tổng thể và quy trình xử lý của hệ thống}
+    \label{fig:mohinh}
+\end{figure}
+% -----------------------
+\chapter{TRIỂN KHAI VÀ KẾT QUẢ}
+\section{Công cụ và Môi trường phát triển}
+\subsection{Ngôn ngữ và Thư viện}
+Hệ thống được xây dựng trên ngôn ngữ \textbf{Python 3.10} với các thư viện lõi:
+\begin{itemize}
+    \item \textbf{Ultralytics YOLOv8:} Framework chính để huấn luyện và nhận diện.
+    \item \textbf{SAHI:} Thư viện hỗ trợ cắt ảnh (Slicing) để phát hiện vật thể nhỏ.
+    \item \textbf{Streamlit:} Framework xây dựng giao diện Web App.
+\end{itemize}
+
+\subsection{Cài đặt và Hướng dẫn sử dụng (User Guide)}
+Hệ thống được đóng gói để dễ dàng triển khai trên máy tính cá nhân:
+\begin{enumerate}
+    \item \textbf{Cài đặt môi trường:}
+    \begin{verbatim}
+    pip install ultralytics sahi streamlit opencv-python
+    \end{verbatim}
+    \item \textbf{Khởi chạy ứng dụng:}
+    Sử dụng câu lệnh: \texttt{streamlit run app.py}. Giao diện sẽ tự động mở tại địa chỉ \texttt{localhost:8501}.
+    \item \textbf{Thao tác:} Người dùng chọn chế độ (Ảnh/Video/Webcam) tại thanh Sidebar, tải dữ liệu lên và điều chỉnh thanh trượt \textit{Confidence} để lọc kết quả.
+\end{enumerate}
+\subsection{Chiến lược Sử dụng các Chức năng Nâng cao}
+Hệ thống cung cấp 4 công cụ hỗ trợ mạnh mẽ giúp bác sĩ và kỹ thuật viên tối ưu hóa kết quả chẩn đoán tùy thuộc vào chất lượng mẫu đầu vào:
+
+\begin{enumerate}
+    \item \textbf{CLAHE (Cân bằng sáng thích nghi):}
+    \begin{itemize}
+        \item \textit{Khi nào dùng:} Dành cho các ảnh chụp bị tối, thiếu sáng hoặc ánh sáng đèn kính hiển vi không đều (vùng trung tâm sáng nhưng góc ảnh tối).
+        \item \textit{Tác dụng:} Giúp cân bằng lại biểu đồ ánh sáng, làm nổi bật cấu trúc trứng đang ẩn trong vùng tối mà không làm "cháy sáng" các vùng khác.
+    \end{itemize}
+    
+    \item \textbf{Sharpening (Làm nét/Làm rõ viền):}
+    \begin{itemize}
+        \item \textit{Khi nào dùng:} Khi ảnh bị mờ do lấy nét sai (out-of-focus), rung tay khi chụp hoặc kính hiển vi bị mốc mờ. Đặc biệt hữu ích để nhận diện lớp vỏ xù xì đặc trưng của giun đũa (\textit{Ascaris}) hoặc vỏ dày của giun kim.
+        \item \textit{Tác dụng:} Tăng độ tương phản tại các cạnh (edges), giúp đường viền vỏ trứng tách biệt rõ ràng hơn với nền tạp chất.
+    \end{itemize}
+    
+    \item \textbf{TTA (Test Time Augmentation - Tăng cường khi kiểm thử):}
+    \begin{itemize}
+        \item \textit{Khi nào dùng:} Khi gặp các "ca khó", hình thái trứng không điển hình hoặc khi cần độ chính xác tuyệt đối (chấp nhận thời gian xử lý lâu hơn khoảng 2-3 lần).
+        \item \textit{Tác dụng:} AI sẽ tự động xoay, lật, và zoom bức ảnh để "nhìn" dưới nhiều góc độ khác nhau, sau đó tổng hợp kết quả lại. Giúp giảm thiểu tối đa việc bỏ sót trứng hoặc nhận diện nhầm.
+    \end{itemize}
+    
+    \item \textbf{SAHI (Slicing Aided Hyper Inference):}
+    \begin{itemize}
+        \item \textit{Khi nào dùng:} \textbf{Bắt buộc} khi sử dụng ảnh độ phân giải cao (4K, Full HD) hoặc khi soi ở vật kính nhỏ (4x, 10x) khiến kích thước trứng trên ảnh quá bé.
+        \item \textit{Tác dụng:} Cắt ảnh lớn thành hàng chục mảnh nhỏ (Slices) để soi kỹ từng chi tiết, đảm bảo phát hiện được các trứng nhỏ mà YOLO thông thường sẽ bỏ qua.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection*{Kịch bản Phối hợp (Recommended Combos)}
+Dựa trên thực nghiệm, em đề xuất các công thức phối hợp sau:
+\begin{itemize}
+    \item \textbf{Trường hợp 1: Ảnh chất lượng kém (Mờ \& Tối)} $\rightarrow$ Bật \textbf{CLAHE + Sharpen}. Đây là combo cứu cánh cho các kính hiển vi đời cũ hoặc camera điện thoại chất lượng thấp.
+    \item \textbf{Trường hợp 2: Soi tổng quan diện rộng} $\rightarrow$ Bật \textbf{SAHI}. Giúp đếm nhanh và chính xác số lượng trứng trên toàn bộ vi trường lớn mà không cần soi từng góc.
+    \item \textbf{Trường hợp 3: Chẩn đoán khẳng định (Ca nghi ngờ)} $\rightarrow$ Bật \textbf{TTA + Sharpen}. Dùng khi cần xác định chính xác một vật thể lạ có phải là trứng hay không (hỗ trợ hội chẩn).
+\end{itemize}
+
+\section{Huấn luyện Mô hình}
+\subsection{Cấu hình Tham số (Hyperparameters)}
+Quá trình huấn luyện được thực hiện trên Google Colab với GPU Tesla T4. Để giải quyết vấn đề thiếu hụt dữ liệu và sự đa dạng phức tạp của môi trường kính hiển vi (ánh sáng thay đổi, trứng xoay nhiều hướng), em đã thiết lập chiến lược "Tăng cường dữ liệu mạnh" (Heavy Augmentation).
+
+Dưới đây là đoạn mã cấu hình thực tế được sử dụng:
+
+\begin{lstlisting}[language=Python, caption=Code cấu hình Training và Augmentation]
+results = model.train(
+    data='/content/data.yaml',
+    epochs=80,         
+    imgsz=640,          
+    batch=16,          
+    patience=15,       
+    project='/content/worm_project',
+    name='heavy_aug_run',
+
+    degrees=180.0,     
+    flipud=0.5,         
+    fliplr=0.5,        
+    scale=0.6,         
+    shear=2.5,         
+    
+    hsv_h=0.015,       
+    hsv_s=0.7,        
+    hsv_v=0.4,         
+
+    mosaic=1.0,        
+    mixup=0.15,      
+
+    close_mosaic=10, 
+    box=7.5,          
+)
+\end{lstlisting}
+
+\subsection{Phân tích Chiến lược Huấn luyện}
+Các tham số trên không được chọn ngẫu nhiên mà dựa trên đặc thù sinh học của trứng giun sán:
+
+\subsubsection{Tham số Huấn luyện cơ bản}
+\begin{itemize}
+    \item \textbf{Epochs=80 \& Patience=15:} Số lượng vòng lặp đủ lớn để mô hình hội tụ. Cơ chế \textit{Early Stopping} (patience) giúp dừng huấn luyện ngay khi mô hình bắt đầu có dấu hiệu học vẹt (overfitting), tiết kiệm thời gian GPU.
+    \item \textbf{Imgsz=640:} Kích thước tiêu chuẩn của YOLOv8, đảm bảo cân bằng giữa tốc độ và độ chính xác. (Các chi tiết nhỏ bị mất khi resize sẽ được bù đắp bởi kỹ thuật SAHI ở giai đoạn suy luận).
+\end{itemize}
+
+\subsubsection{Chiến lược Tăng cường Dữ liệu (Augmentation Analysis)}
+\begin{itemize}
+    \item \textbf{Bất biến xoay (Rotational Invariance):} 
+    Trứng giun (đặc biệt là \textit{Ascaris} và \textit{Hookworm}) có hình tròn hoặc bầu dục, không có hướng cố định trong không gian vi trường. Việc thiết lập \texttt{degrees=180.0} (xoay toàn phần), \texttt{flipud} và \texttt{fliplr} giúp mô hình học được đặc trưng quan trọng: \textit{"Trứng dù quay hướng nào cũng vẫn là trứng"}, từ đó tăng khả năng nhận diện trứng nằm nghiêng hoặc ngược.
+    
+    \item \textbf{Thích nghi ánh sáng (Lighting Adaptation):} 
+    Ảnh kính hiển vi thường bị ám màu mạnh (vàng do đèn Halogen, xanh do đèn LED hoặc bộ lọc quang học). Tham số \texttt{hsv\_s=0.7} (Độ bão hòa) và \texttt{hsv\_v=0.4} (Độ sáng) được thiết lập ở mức cao giúp mô hình "miễn nhiễm" với sự thay đổi màu sắc của nguồn sáng, buộc nó phải tập trung học các đặc trưng về hình thái và kết cấu vỏ trứng.
+    
+    \item \textbf{Mô phỏng môi trường phức tạp:} 
+    Kỹ thuật \texttt{Mosaic=1.0} (ghép 4 ảnh thành 1) và \texttt{Mixup=0.15} giúp mô phỏng môi trường phân thực tế, nơi trứng giun thường nằm lẫn lộn, chồng chéo lên nhau hoặc bị che khuất một phần bởi cặn bã thức ăn.
+    
+    \item \textbf{Tinh chỉnh cuối (Fine-tuning):} 
+    Tham số \texttt{close\_mosaic=10} giúp tắt các hiệu ứng ghép ảnh phức tạp trong 10 epochs cuối cùng. Điều này cho phép mô hình nhìn thấy các bức ảnh "tự nhiên" trọn vẹn trước khi kết thúc, giúp tinh chỉnh lại độ chính xác của khung bao (bounding box).
+\end{itemize}
+
+\section{Kết quả Thử nghiệm}
+Mô hình sau khi huấn luyện đạt độ chính xác trung bình (mAP@50) là \textbf{98.3\%}. 
+
+\subsection{Demo Ứng dụng Web App}
+Hệ thống Web App hoạt động ổn định, cho phép người dùng tùy chỉnh ngưỡng tin cậy (Confidence) và ngưỡng chồng lấp (IoU). Dưới đây là hình ảnh thực tế của ứng dụng:
+
+\begin{figure}[H]
+    \centering
+    % Hàng 1: Ảnh demo 1 và demo 2
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/demo.png}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/demo2.png}
+    \end{subfigure}
+    
+    \vspace{0.5cm} % Khoảng cách giữa 2 hàng
+    
+    % Hàng 2: Ảnh demo 3 (To hơn ở dưới)
+    \begin{subfigure}[b]{0.8\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/demo3.png}
+    \end{subfigure}
+    
+    \caption{Giao diện thực tế của hệ thống trên Streamlit}
+\end{figure}
+\section{Phân tích Hạn chế và Thách thức}
+Mặc dù mô hình đạt độ chính xác cao (98.3\%) trên tập kiểm thử, nhưng khi triển khai thực tế trên các mẫu bệnh phẩm phức tạp, hệ thống vẫn tồn tại một số hạn chế nhất định:
+
+\subsection{Nhầm lẫn về mặt Hình thái học (Morphological Confusion)}
+Đây là thách thức lớn nhất đối với các thuật toán thị giác máy tính trong y tế:
+\begin{itemize}
+    \item \textbf{Biến thể của Giun đũa (Ascaris):} Trứng giun đũa có hai dạng: thụ tinh (tròn, vỏ dày) và không thụ tinh (thuôn dài). Đôi khi, trứng giun đũa bị mất lớp vỏ ngoài sần sùi (decorticated), khiến bề mặt trở nên trơn láng, làm mô hình dễ nhận diện nhầm thành trứng Giun móc (Hookworm) hoặc bào tử nấm.
+    \item \textbf{Giả dạng từ tạp chất:} Các hạt phấn hoa, bọt khí tròn hoặc tinh bột trong phân có hình dạng rất giống trứng giun. Dù đã tăng cường dữ liệu tạp chất (từ bộ AI4NTD), tỷ lệ dương tính giả (False Positive) vẫn xuất hiện khi mẫu phân quá bẩn.
+\end{itemize}
+
+\subsection{Vấn đề Mật độ cao và Kích thước nhỏ}
+Trong các mẫu nhiễm nặng (Heavy infection intensity):
+\begin{itemize}
+    \item \textbf{Hiện tượng chồng lấn (Occlusion):} Khi hàng chục quả trứng nằm chồng chất lên nhau thành cụm, thuật toán NMS (Non-Maximum Suppression) của YOLO dễ bị "xóa nhầm". Nó coi các khung hình chữ nhật chồng lên nhau là cùng một vật thể và chỉ giữ lại một cái, dẫn đến việc đếm thiếu số lượng thực tế.
+    \item \textbf{Giới hạn của SAHI:} Mặc dù SAHI giúp phát hiện vật thể nhỏ, nhưng nếu trứng nằm đúng ở đường cắt (biên giới giữa 2 mảnh cắt), đôi khi nó bị cắt đôi và mô hình không nhận diện được, hoặc nhận diện thành 2 vật thể riêng biệt.
+\end{itemize}
+
+\subsection{Thách thức về Môi trường và Phần cứng}
+\begin{itemize}
+    \item \textbf{Chất lượng ảnh đầu vào:} Ảnh chụp từ kính hiển vi quang học thường bị lóa sáng (do đèn quá mạnh) hoặc tối góc (Vignetting). Nếu độ tương phản quá thấp, các loại trứng vỏ mỏng như Giun móc và Giun kim rất khó tách biệt khỏi nền.
+    \item \textbf{Độ trễ xử lý (Latency):} Việc áp dụng SAHI (cắt ảnh 4K thành hàng chục mảnh nhỏ rồi chạy YOLO nhiều lần) làm tăng đáng kể thời gian xử lý. Trên các máy tính không có GPU rời, thời gian chờ có thể lên tới vài giây, gây khó khăn cho việc triển khai thời gian thực (Real-time).
+\end{itemize}
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{Kết luận}
+Đồ án đã chứng minh việc kết hợp chiến lược dữ liệu (Chula + AI4NTD) và kỹ thuật hiện đại (YOLOv8 + SAHI) mang lại hiệu quả vượt trội trong chẩn đoán ký sinh trùng tự động. Hệ thống không chỉ có độ chính xác cao mà còn có tính ứng dụng thực tế lớn nhờ Web App tích hợp.
+\section{Hướng phát triển và Ứng dụng Thực tế}
+Để nâng cấp hệ thống từ mức độ thử nghiệm sang ứng dụng thực tế tại các cơ sở y tế, em đề xuất lộ trình phát triển tập trung vào 3 mũi nhọn chính:
+
+\subsection{Cải tiến Kiến trúc Mô hình (Model Scaling)}
+\begin{itemize}
+    \item \textbf{Nâng cấp Backbone (YOLOv11 Large/Extra-Large):} Hiện tại mô hình đang sử dụng phiên bản nhỏ/trung bình để đảm bảo tốc độ. Trong tương lai, có thể chuyển sang huấn luyện các biến thể lớn hơn (\texttt{YOLOv11-L} hoặc \texttt{YOLOv11-X}) để tăng khả năng trích xuất đặc trưng sâu, giúp phân biệt các loại trứng có hình thái tương đồng cao mà phiên bản nhỏ có thể bỏ sót.
+    \item \textbf{Tích hợp Explainable AI (XAI):} Một rào cản lớn của AI trong y tế là tính "hộp đen". Cần tích hợp các kỹ thuật như \textit{Grad-CAM} hoặc \textit{Attention Map} để hiển thị vùng nhiệt (heatmap) trên ảnh, giải thích cho bác sĩ biết \textit{"Tại sao AI lại chẩn đoán đây là trứng giun đũa?"} (ví dụ: AI đang nhìn vào lớp vỏ xù xì).
+\end{itemize}
+
+\subsection{Chiến lược Dữ liệu Nâng cao}
+\begin{itemize}
+    \item \textbf{Mở rộng Hệ sinh thái Ký sinh trùng:} Thu thập thêm dữ liệu về các lớp Sán lá (Trematodes) và Sán dây (Cestodes) để hệ thống bao phủ toàn diện các bệnh nhiệt đới phổ biến.
+    \item \textbf{Synthetic Data với GANs:} Sử dụng Mạng đối nghịch sinh (Generative Adversarial Networks) để tự tạo ra (generate) các hình ảnh nhân tạo của các loại trứng hiếm gặp hoặc các biến thể bị vỡ/nát, giúp cân bằng dữ liệu mà không cần chờ thu thập mẫu bệnh phẩm thực tế.
+    \item \textbf{Cơ chế Active Learning (Học chủ động):} Xây dựng quy trình "Human-in-the-loop". Khi AI dự đoán sai và được bác sĩ sửa lại, dữ liệu đó sẽ tự động được gán nhãn đúng và đưa ngược lại vào tập huấn luyện, giúp mô hình ngày càng thông minh hơn theo thời gian sử dụng.
+\end{itemize}
+
+\subsection{Tối ưu hóa Triển khai (Deployment)}
+\begin{itemize}
+    \item \textbf{Edge AI trên Kính hiển vi:} Thay vì chạy trên Web/Cloud, có thể nhúng mô hình vào các máy tính nhúng nhỏ gọn (như NVIDIA Jetson Nano hoặc Raspberry Pi) gắn trực tiếp vào kính hiển vi. Điều này giúp chẩn đoán offline ngay tại các trạm y tế vùng sâu vùng xa không có internet.
+    \item \textbf{Hệ thống Quét tiêu bản tự động (Automated Slide Scanning):} Kết hợp AI với bàn trượt kính hiển vi có động cơ (motorized stage) để tự động di chuyển và quét toàn bộ lam kính, thay thế hoàn toàn thao tác tay của kỹ thuật viên.
+\end{itemize}
+
+\section{Triển vọng Tương lai}
+\begin{itemize}
+  Sự sẵn có của các bộ dữ liệu lớn như AI4NTD và đa dạng như Chula trên Kaggle đang mở ra cơ hội cho các phương pháp chẩn đoán mới như Học liên kết (Federated Learning), nơi các bệnh viện có thể chia sẻ tri thức mô hình mà không cần chia sẻ dữ liệu bệnh nhân nhạy cảm. Hơn nữa, sự hiện diện của dữ liệu từ camera điện thoại thông minh trong bộ Chula  gợi mở khả năng phát triển các ứng dụng chẩn đoán tại chỗ (Point-of-Care) giá rẻ, nơi điện thoại được gắn vào kính hiển vi quang học đơn giản để hỗ trợ chẩn đoán tự động tại các vùng sâu vùng xa
+\end{itemize}
+
+% ==================================================================
+% TÀI LIỆU THAM KHẢO
+% ==================================================================
+\begin{thebibliography}{99}
+    \bibitem{chula} Chula-ParasiteEgg-11 Dataset, ICIP 2022 Challenge.
+    \bibitem{ai4ntd} AI4NTD Dataset, Peter Ward et al.
+    \bibitem{yolo} Ultralytics YOLOv8 Documentation.
+    \bibitem{sahi} Akyon et al., Slicing Aided Hyper Inference.
+\end{thebibliography}
+
+\end{document}

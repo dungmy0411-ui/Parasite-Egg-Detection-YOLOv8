@@ -1,0 +1,19 @@
+# Bỏ qua file hệ thống
+__pycache__/
+*.pyc
+.DS_Store
+
+# Bỏ qua môi trường ảo
+venv/
+env/
+
+# Bỏ qua file ảnh/video test tạm thời
+*.mp4
+*.jpg
+*.png
+!assets/*.png  <-- Giữ lại ảnh trong thư mục assets
+!report/images/*.png
+
+# Bỏ qua các file cấu hình IDE
+.vscode/
+.idea/
